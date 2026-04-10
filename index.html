@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portafolio Proyectos de Aula - CDE UNAB</title>
+    <style>
+        :root {
+            --unab-blue: #003366;
+            --unab-light-blue: #eef4f8;
+            --accent-blue: #0056b3;
+            --text-dark: #2c3e50;
+            --bg-gray: #f8fafc;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-gray);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background-color: var(--unab-blue);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        header h1 { margin: 0; font-size: 2.2em; }
+        header p { margin-top: 10px; opacity: 0.9; }
+
+        .search-container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+            text-align: center;
+        }
+
+        #searchInput {
+            width: 100%;
+            max-width: 500px;
+            padding: 12px 20px;
+            border-radius: 25px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+            border-top: 6px solid var(--unab-blue);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .card h3 {
+            color: var(--unab-blue);
+            margin: 0 0 10px 0;
+            font-size: 1.2em;
+        }
+
+        .card .expert-name {
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 15px;
+        }
+
+        .card .btn-more {
+            color: var(--accent-blue);
+            font-weight: bold;
+            text-align: right;
+            font-size: 0.9em;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 2% auto;
+            padding: 0;
+            width: 90%;
+            max-width: 850px;
+            border-radius: 15px;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            background: var(--unab-blue);
+            color: white;
+            padding: 25px 35px;
+            position: sticky;
+            top: 0;
+        }
+
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+        }
+
+        .modal-body { padding: 35px; }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .info-item h4 {
+            color: var(--unab-blue);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            font-size: 0.85em;
+            letter-spacing: 1px;
+        }
+
+        .contact-footer {
+            background: var(--unab-light-blue);
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 5px solid var(--unab-blue);
+        }
+
+        .contact-footer a {
+            color: var(--unab-blue);
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .info-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Centro de Desarrollo Empresarial - Proyectos de Aula</h1>
+    <p>Conecta con expertos académicos para transformar tu empresa</p>
+</header>
+
+<div class="search-container">
+    <input type="text" id="searchInput" onkeyup="filterProjects()" placeholder="Buscar por proyecto, experto o tipo de empresa...">
+</div>
+
+<div class="container" id="projectContainer">
+    </div>
+
+<div id="projectModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle"></h2>
+        </div>
+        <div class="modal-body">
+            <div id="modalDesc" style="margin-bottom: 25px; line-height: 1.6;"></div>
+            
+            <div class="info-grid">
+                <div class="info-item">
+                    <h4>Beneficios para la empresa</h4>
+                    <div id="modalBenefits"></div>
+                </div>
+                <div class="info-item">
+                    <h4>Entregable final</h4>
+                    <div id="modalDeliverable"></div>
+                </div>
+                <div class="info-item">
+                    <h4>Duración y Dirigido a</h4>
+                    <p>⏳ <span id="modalDuration"></span> horas</p>
+                    <p>🏢 <span id="modalTarget"></span></p>
+                </div>
+            </div>
+
+            <div class="contact-footer">
+                <p><strong>¿Interesado en este proyecto?</strong></p>
+                <p>Experto UNAB: <span id="modalExpert"></span></p>
+                <p>Email: <a id="modalEmail" href=""></a></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Base de datos integrada del Excel proporcionado
+    const proyectos = [
+        {
+            titulo: "Inteligencia de mercados internacionales",
+            desc: "Informe exploratorio de identificación de mercados potenciales y análisis de tendencias, regulaciones y barreras de entrada utilizando software especializado como Legis Comex y Euro monitor.",
+            beneficios: "Apoyo en decisiones objetivas para incursión en mercados externos identificando oportunidades y amenazas.",
+            entregable: "Informe de inteligencia de mercado con análisis de país objetivo y competidores.",
+            duracion: "24",
+            dirigido: "Mediana Empresa",
+            experto: "Luis Alfonso Robles Rangel",
+            email: "lrobles843@unab.edu.co"
+        },
+        {
+            titulo: "Tablero de control (Power BI)",
+            desc: "Creación de un dashboard interactivo para apoyar la toma de decisiones empresariales mediante la visualización de datos críticos.",
+            beneficios: "Visualización clara de indicadores clave (KPIs) para una gestión basada en datos.",
+            entregable: "Dashboard interactivo en Power BI y guía de uso.",
+            duracion: "20",
+            dirigido: "Mediana Empresa",
+            experto: "DANIEL ORLANDO MARTINEZ QUEZADA",
+            email: "dmartinez582@unab.edu.co"
+        },
+        {
+            titulo: "Diagnóstico Comunicación Interna y Externa",
+            desc: "Evaluación de las comunicaciones de la empresa y diseño de un plan estratégico de mejora con cronograma de implementación.",
+            beneficios: "Detección de fallas comunicativas y ruta clara para mejorar el clima organizacional o la imagen externa.",
+            entregable: "Informe diagnóstico + plan estratégico de mejora.",
+            duracion: "72",
+            dirigido: "Pequeña Empresa",
+            experto: "María Fernanda Franco Corso",
+            email: "mfranco220@unab.edu.co"
+        },
+        {
+            titulo: "Presupuestación de capital",
+            desc: "Evaluación de inversiones en bienes de capital buscando optimizar la estructura de financiamiento.",
+            beneficios: "Optimización de costos financieros y determinación de rentabilidad de proyectos.",
+            entregable: "Modelo financiero en Excel (VAN, TIR y escenarios).",
+            duracion: "20",
+            dirigido: "Microempresa",
+            experto: "Edinson Torrado Picón",
+            email: "etorrado@unab.edu.co"
+        },
+        {
+            titulo: "Planes integrales de mantenimiento",
+            desc: "Desarrollo de planes preventivos, levantamiento de hojas de vida de equipos e identificación de puntos críticos.",
+            beneficios: "Aumento de disponibilidad de equipos y disminución de costos de reparación a largo plazo.",
+            entregable: "Plan de mantenimiento documentado con cronograma.",
+            duracion: "18",
+            dirigido: "Pequeña Empresa",
+            experto: "Sergio Andrés Ardila Gómez",
+            email: "sardila180@unab.edu.co"
+        },
+        {
+            titulo: "Plan de comunicaciones integradas de marketing (CIM)",
+            desc: "Estructuración de un plan estratégico para mejorar posicionamiento y fortalecer marca mediante diagnóstico y creatividad.",
+            beneficios: "Hoja de ruta clara para conectar con el consumidor y optimizar inversión publicitaria.",
+            entregable: "Plan de marketing con estrategias digitales y de contenidos.",
+            duracion: "24",
+            dirigido: "Mediana Empresa",
+            experto: "Mauren Slendy Cardenas Fontecha",
+            email: "mcardenas894@unab.edu.co"
+        },
+        {
+            titulo: "Diseño de contenido publicitario digital",
+            desc: "Propuesta de publicidad interactiva para pantallas exteriores (DOOH) y redes sociales con enfoque en narrativa visual contundente.",
+            beneficios: "Acceso a propuestas creativas frescas y prototipos de alto impacto con bajo riesgo.",
+            entregable: "Banco de piezas publicitarias (videos/imágenes) y guía de uso.",
+            duracion: "30",
+            dirigido: "Mediana Empresa",
+            experto: "Sergio Enrique Abello Gómez",
+            email: "Seabello179@unab.edu.co"
+        },
+        {
+            titulo: "SEO: Escalando Visibilidad",
+            desc: "Auditoría y optimización integral para mejorar el posicionamiento en Google de forma orgánica.",
+            beneficios: "Aumento de tráfico cualificado, reducción de costos en publicidad paga y mejora de reputación.",
+            entregable: "Estrategia de posicionamiento digital y auditoría de redes.",
+            duracion: "12",
+            dirigido: "Pequeña empresa",
+            experto: "Alexander Reyes Jaimes",
+            email: "areyes538@unab.edu.co"
+        },
+        {
+            titulo: "Inteligencia artificial en marketing",
+            desc: "Creación de modelos predictivos (ventas/demanda) utilizando datos históricos de la empresa para apoyar decisiones estratégicas.",
+            beneficios: "Anticipación de tendencias y optimización de inversiones mediante analítica avanzada.",
+            entregable: "Propuesta de implementación de IA + prototipo básico.",
+            duracion: "20",
+            dirigido: "Mediana empresa",
+            experto: "DANIEL ORLANDO MARTINEZ QUEZADA",
+            email: "dmartinez582@unab.edu.co"
+        },
+        {
+            titulo: "Trámites de registro y protección de marcas",
+            desc: "Asesoría para la protección de activos intangibles y propiedad industrial de la empresa.",
+            beneficios: "Seguridad jurídica, reconocimiento de identidad y autenticidad frente al mercado.",
+            entregable: "Ruta legal para registro de marca + análisis de disponibilidad.",
+            duracion: "32",
+            dirigido: "Pyme y Gran Empresa",
+            experto: "Betzaida Martínez Ortega",
+            email: "bmartinez@unab.edu.co"
+        }
+    ];
+
+    function loadProjects() {
+        const container = document.getElementById('projectContainer');
+        container.innerHTML = proyectos.map((p, index) => `
+            <div class="card" onclick="openModal(${index})">
+                <div>
+                    <h3>${p.titulo}</h3>
+                    <p class="expert-name">Prof: ${p.experto}</p>
+                    <small>📍 Dirigido a: ${p.dirigido}</small>
+                </div>
+                <div class="btn-more">Ver detalles →</div>
+            </div>
+        `).join('');
+    }
+
+    function openModal(index) {
+        const p = proyectos[index];
+        document.getElementById('modalTitle').innerText = p.titulo;
+        document.getElementById('modalDesc').innerText = p.desc;
+        document.getElementById('modalBenefits').innerText = p.beneficios;
+        document.getElementById('modalDeliverable').innerText = p.entregable;
+        document.getElementById('modalDuration').innerText = p.duracion;
+        document.getElementById('modalTarget').innerText = p.dirigido;
+        document.getElementById('modalExpert').innerText = p.experto;
+        document.getElementById('modalEmail').innerText = p.email;
+        document.getElementById('modalEmail').href = "mailto:" + p.email;
+        
+        document.getElementById('projectModal').style.display = "block";
+    }
+
+    function closeModal() {
+        document.getElementById('projectModal').style.display = "none";
+    }
+
+    function filterProjects() {
+        let input = document.getElementById('searchInput').value.toLowerCase();
+        let cards = document.getElementsByClassName('card');
+        
+        for (let i = 0; i < cards.length; i++) {
+            let txt = cards[i].innerText.toLowerCase();
+            cards[i].style.display = txt.includes(input) ? "" : "none";
+        }
+    }
+
+    window.onclick = function(event) {
+        if (event.target.className === 'modal') closeModal();
+    }
+
+    // Inicializar
+    loadProjects();
+</script>
+
+</body>
+</html>
